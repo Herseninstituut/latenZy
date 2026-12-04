@@ -69,7 +69,7 @@ pip install -e.
 ```
 
 ## Preparing your data
-`latenzy` requires continuous spike and event times in absolute timestamps. If your data is trial-aligned (spikes relative to stimulus onset) and lacks original event times, you must reconstruct absolute spike times and provide the corresponding event timestamps. `latenzy2` accepts trial-aligned data directly. See the [preprocessing guidelines](./data_preparation.md) for detailed instructions.
+`latenzy` requires continuous spike and event times in absolute timestamps. If your data is trial-aligned (spikes relative to stimulus onset) and lacks original event times, you must reconstruct absolute spike times and provide the corresponding event timestamps. `latenzy2` accepts trial-aligned data directly. See the [data preparation guidelines](./data_preparation.md) for detailed instructions.
 
 We recommend including a short pre-event period (e.g., [-0.1 1]), so that the window contains spontaneous activity. Without one, estimates can be late, and a response that ends inside the window can be reported at its offset.
 
