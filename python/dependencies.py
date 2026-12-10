@@ -149,7 +149,9 @@ def get_pseudo_times(spike_times, event_times, use_dur=None, discard_edges=False
     else:
         pseudo_spike_times = np.array([])
         
-    pseudo_event_times = pseudo_event_times + abs(use_dur[0])
+    # pseudo_event_times = pseudo_event_times + abs(use_dur[0])
+        pseudo_event_times = pseudo_event_times - use_dur[0]s
+
 
     return pseudo_spike_times, pseudo_event_times
 
