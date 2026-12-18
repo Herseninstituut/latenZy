@@ -31,6 +31,17 @@ Updates:
       was compared to the previous event, so windows were treated as overlapping whenever
       use_dur[1] + 2*|use_dur[0]| > ISI, and their edges were counted twice. This inflated false
       positives (up to ~100% for constant-rate neurons). Windows starting at 0 are unaffected.
+
+    v1.2.0 - 18 December 2026
+    - latenzy(): the significance test at each iteration now uses ZETA's statistic, the maximum over the
+      window of |d(t) - mean d|, for the observed and the jittered data alike. Previously the statistic was
+      the mean-subtracted deviation at the extremum of d (t_peak). The window end still moves to the raw
+      extremum of d, so latencies are located as before; only the decision to accept a step changes.
+      Subtracting the mean makes the test less dependent on where the window starts and ends.
+    - latenzy2(): the same change, applied to its own (line-subtracted) difference curve and its own
+      trial-swap null.
+    - get_distinct_spikes() returns an empty input unchanged; latenzy2 crashed when a narrowed window
+      left a trial-swapped condition without spikes.
           
 """
 
@@ -174,7 +185,10 @@ def latenzy(spike_times,
             real_max_idx = np.argmax(real_diff)
 
         real_peak_t = real_time[real_max_idx]
-        real_peak_sub = real_max_d - np.mean(real_diff)
+
+        # Test statistic (v1.2): ZETA's statistic, max over the window of |d - mean(d)|. The window end
+        # still moves to the raw extremum (real_peak_t) found above.
+        real_peak_sub = np.max(np.abs(real_diff - np.mean(real_diff)))
 
         # Bootstrapping
         peaks_rand, rand_diff, rand_time = run_jitter_bootstraps(
@@ -183,10 +197,12 @@ def latenzy(spike_times,
 
         mean_rand_diff = np.array([np.mean(rd) if rd is not None and len(rd) > 0 else np.nan for rd in rand_diff])
 
-        peaks_rand_sub = np.abs(peaks_rand - mean_rand_diff)
+        # Same statistic for every jittered resample
+        peaks_rand_sub = np.array([np.max(np.abs(rd - np.mean(rd))) if rd is not None and len(rd) > 0 else np.nan
+                                   for rd in rand_diff])
 
         # Compute significance
-        p_val_peak, peak_z = compute_pval(np.abs(real_peak_sub), peaks_rand_sub[~np.isnan(peaks_rand_sub)], use_direct_quant)
+        p_val_peak, peak_z = compute_pval(real_peak_sub, peaks_rand_sub[~np.isnan(peaks_rand_sub)], use_direct_quant)
 
         # Store iteration
         if not np.isnan(real_peak_t):
@@ -387,17 +403,23 @@ def latenzy2(
         real_max_d = min_val if abs(min_val) >= abs(max_val) else max_val
         real_peak_idx = np.argmin(real_diff) if abs(min_val) >= abs(max_val) else np.argmax(real_diff)
         real_peak_t = real_time[real_peak_idx]
-        real_peak_sub = real_max_d - np.mean(real_diff)
+
+        # Test statistic (v1.2): max over the window of |d - mean(d)|; the window end still moves to the
+        # raw extremum (real_peak_t) found above.
+        real_peak_sub = np.max(np.abs(real_diff - np.mean(real_diff)))
 
         # Bootstrapping
         peaks_rand, rand_diff, rand_time = run_swap_bootstraps(
             spikes1, spikes2, this_max_dur, resamp_num, use_par_pool
         )
         mean_rand_diff = np.array([np.mean(rd) if rd is not None and len(rd) > 0 else np.nan for rd in rand_diff])
-        peaks_rand_sub = np.abs(peaks_rand - mean_rand_diff)
+
+        # Same statistic for every trial-swapped resample
+        peaks_rand_sub = np.array([np.max(np.abs(rd - np.mean(rd))) if rd is not None and len(rd) > 0 else np.nan
+                                   for rd in rand_diff])
 
         # Compute significance
-        p_val_peak, peak_z = compute_pval(abs(real_peak_sub), peaks_rand_sub[~np.isnan(peaks_rand_sub)], use_direct_quant)
+        p_val_peak, peak_z = compute_pval(real_peak_sub, peaks_rand_sub[~np.isnan(peaks_rand_sub)], use_direct_quant)
 
         # Store iteration
         if not np.isnan(real_peak_t):

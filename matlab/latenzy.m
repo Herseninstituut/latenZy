@@ -55,6 +55,12 @@ function [latency,sLatenzy] = latenzy(spikeTimes,eventTimes,useDur,resampNum,jit
 %     was compared to the previous event, so windows were treated as overlapping whenever
 %     useDur(2) + 2*|useDur(1)| > ISI, and their edges were counted twice. This inflated false
 %     positives (up to ~100% for constant-rate neurons). Windows starting at 0 are unaffected.
+%
+%   v1.2.0 - 18 December 2026
+%   - the significance test at each iteration now uses ZETA's statistic, the maximum over the window
+%     of |d(t) - mean d|, for the observed and the resampled data alike. Previously the statistic was
+%     the mean-subtracted deviation at the extremum of d. The window end still moves to the raw
+%     extremum of d, so latencies are located as before; only the decision to accept a step changes.
 
 %% prep
 %ensure correct orientation
@@ -200,16 +206,19 @@ while doContinue
         realMaxIdx = maxIdx;
     end
     realPeakT = realTime(realMaxIdx);
-    realPeakSub = realMaxD-mean(realDiff);
+    %test statistic (v1.2): ZETA's statistic, max over the window of |d - mean(d)|; the window end
+    %still moves to the raw extremum (realPeakT) found above
+    realPeakSub = max(abs(realDiff-mean(realDiff)));
 
     %run bootstraps
     [peaksRand,randDiff,randTime] = runJitterBootstraps(pseudoSpikeTimes,pseudoEventTimes,...
         thisMaxDur,resampNum,jitterSize,useParPool);
     meanRandDiff = cellfun(@(x)mean(x),randDiff);
-    peaksRandSub = abs(peaksRand-meanRandDiff);
+    %same statistic for every resample (NaN for empty resamples)
+    peaksRandSub = cellfun(@(x)max([abs(x(:)-mean(x));NaN]),randDiff);
 
     %compute significance
-    [pValPeak,peakZ] = computePval(abs(realPeakSub),peaksRandSub(~isnan(peaksRandSub)),useDirectQuant);
+    [pValPeak,peakZ] = computePval(realPeakSub,peaksRandSub(~isnan(peaksRandSub)),useDirectQuant);
 
     %store
     if ~isnan(realPeakT)

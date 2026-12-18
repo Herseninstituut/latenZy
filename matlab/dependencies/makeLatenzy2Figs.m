@@ -143,6 +143,12 @@ for thisShuffle=1:length(randDiff)
 end
 plot(realTime{latenzyIdx},(realDiff{latenzyIdx}-meanRealDiff(latenzyIdx)),'color',useColors(latenzyIdx,:),'LineWidth',lineWidth);
 scatter(peakTimes(latenzyIdx),(peakVals(latenzyIdx)-meanRealDiff(latenzyIdx)),markerSize,'x','MarkerEdgeColor',[0.8627 0.0784 0.2353],'LineWidth',lineWidth);
+%v1.2: open circle at the point the test uses (largest |d - mean d|), if it is not the latency
+dSub = realDiff{latenzyIdx}-meanRealDiff(latenzyIdx);
+[~,jTest] = max(abs(dSub));
+if abs(realTime{latenzyIdx}(jTest)-peakTimes(latenzyIdx)) > 1e-12
+    scatter(realTime{latenzyIdx}(jTest),dSub(jTest),markerSize,'o','MarkerEdgeColor',[0.949 0.769 0.059],'LineWidth',lineWidth,'Clipping','off');
+end
 if latenzyIdx(1),xlim(useDur);
 else, xlim([useDur(1)  peakTimes(find(latenzyIdx)-1)]);end
 set(gca,'box','off','TickDir','out');

@@ -60,7 +60,7 @@ for j in range(len(event_times1)):
 result, s_latenzy2 = latenzy2(
     spikes_shifted, event_times2,
     spike_times, event_times1,
-    use_dur=1.0,
+    use_dur=[-0.1, 1.0],
     resamp_num=250,
     peak_alpha=0.05,
     use_par_pool=False,

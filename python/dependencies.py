@@ -251,6 +251,8 @@ def get_distinct_spikes(spike_times):
         np.ndarray: Array with minimally jittered spike times (sorted and unique)
     """
     spike_times = np.sort(spike_times)
+    if spike_times.size == 0:  # e.g. a trial-swapped condition without spikes in a narrow window
+        return spike_times
     unique_offset = np.max(np.finfo(spike_times.dtype).eps * np.abs(spike_times))
 
     # Identify repeated or nearly repeated spikes
@@ -538,6 +540,13 @@ def make_latenzy_figs(s_latenzy, spike_times, event_times, use_dur, make_plots):
                    peak_vals[lat_idx[0]] - mean_real_diff[lat_idx[0]],
                    s=marker_size, color=(0.8627, 0.0784, 0.2353), marker='x',
                    linewidth=line_width, zorder=3)
+    # v1.2: open circle at the point the test uses (largest |d - mean d|), if it is not the latency
+    d_sub = np.asarray(real_diff[lat_idx[0]]) - mean_real_diff[lat_idx[0]]
+    j_test = int(np.argmax(np.abs(d_sub)))
+    if not np.isclose(real_time[lat_idx[0]][j_test], peak_times[lat_idx[0]]):
+        axs[3].scatter(real_time[lat_idx[0]][j_test], d_sub[j_test], s=marker_size, marker='o',
+                       facecolors='none', edgecolors=(0.949, 0.769, 0.059), linewidth=line_width, zorder=3,
+                       clip_on=False)
     if latenzy_idx[0]:
         axs[3].set_xlim(use_dur)
     else:
@@ -835,6 +844,13 @@ def make_latenzy2_figs(s_latenzy2, spike_times1, event_times1, spike_times2, eve
                    peak_vals[lat_idx[0]] - mean_real_diff[lat_idx[0]],
                    s=marker_size, color=(0.8627, 0.0784, 0.2353), marker='x',
                    linewidth=line_width, zorder=3)
+    # v1.2: open circle at the point the test uses (largest |d - mean d|), if it is not the latency
+    d_sub = np.asarray(real_diff[lat_idx[0]]) - mean_real_diff[lat_idx[0]]
+    j_test = int(np.argmax(np.abs(d_sub)))
+    if not np.isclose(real_time[lat_idx[0]][j_test], peak_times[lat_idx[0]]):
+        axs[5].scatter(real_time[lat_idx[0]][j_test], d_sub[j_test], s=marker_size, marker='o',
+                       facecolors='none', edgecolors=(0.949, 0.769, 0.059), linewidth=line_width, zorder=3,
+                       clip_on=False)
 
     if latenzy_idx[0]:
         axs[5].set_xlim(use_dur)

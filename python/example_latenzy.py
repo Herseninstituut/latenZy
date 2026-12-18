@@ -34,7 +34,7 @@ spike_times = spike_times_agg[15]  # 15
 result, s_latenzy = latenzy(
     spike_times,
     event_times,
-    use_dur=1,
+    use_dur=[-0.1, 1],
     resamp_num=100,
     jitter_size=2,
     peak_alpha=0.05,
