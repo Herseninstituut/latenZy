@@ -123,5 +123,6 @@ end
 pseudoSpikeTimes = cell2mat(pseudoSpikeT(:));
 
 %adjust event times
-pseudoEventTimes = pseudoEventTimes+abs(useDur(1));
+%pseudoEventTimes = pseudoEventTimes+abs(useDur(1));
+pseudoEventTimes = pseudoEventTimes - useDur(1);
 end
