@@ -8,7 +8,7 @@ These methods leverage the cumulative distribution of spike times to detect time
 
 *LatenZy* is an extension of the ZETA-test for neural responsiveness, available for both [Python](https://github.com/Herseninstituut/zetapy) and [MATLAB](https://github.com/Herseninstituut/zetatest).
 
-**New in v1.2 (December 2026):** at each step, `latenzy` and `latenzy2` now test the statistic of the ZETA test, the largest mean-subtracted deviation over the window (Python and MATLAB). Latencies are placed as before, at the largest deviation, but more weak responses are detected while false positives stay near α. Results can differ from earlier versions; see [Changes](#changes).
+**New in v1.2 (December 2026):** each step is now tested with the statistic of the ZETA test, which makes detection more sensitive to weak responses without more false positives. Latencies are located as before. See [Changes](#changes).
 
 
 ## Estimating response latencies using *latenZy*
@@ -32,7 +32,7 @@ fprintf('Estimated latency: %.2f ms\n', t);
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
 
 ![Estimation example](example_figs/latenzy_ex_v3.png)
-*Detecting neural spiking onset using `latenzy` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real deviation (blue) against the jittered data (grey), both mean-subtracted. The yellow circle marks the point the test uses (the largest mean-subtracted deviation), which need not be the estimate; here they coincide.*
+*Detecting neural spiking onset using `latenzy` (Python example). Red × = estimate; yellow circle = point used by the test (here the same).*
 
 
 ## Estimating when spiking starts to diverge between conditions using *latenZy2*
@@ -55,14 +55,14 @@ fprintf('Estimated latency: %.2f ms\n', t);
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
 
 ![Estimation example](example_figs/latenzy2_ex_v3.png)
-*Detecting the onset of spiking divergence using `latenzy2` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real difference (blue) against trial-shuffled data (grey), both mean-subtracted. The yellow circle marks the point the test uses (the largest mean-subtracted deviation); here it lies later than the estimate. The example moves a quarter of the spikes between 100 and 200 ms after the event from one condition to the other, so the difference starts at 100 ms (estimate: 97.1 ms).*
+*Detecting the onset of spiking divergence using `latenzy2` (Python example). Red × = estimate; yellow circle = point used by the test.*
 
 ## Changes
 **v1.1.0 (October 2026): fix to the null statistic; results change.** Before v1.1.0, the null distribution used signed rather than absolute mean-subtracted peak deviations (Eq. 17 of the paper specifies the absolute value). As a result, the default Gumbel-based test was conservative, and the direct-quantile option (`use_direct_quant`/`useDirectQuant`) was liberal. With the fix, both run close to the nominal α. Re-running analyses made with earlier versions will detect more responsive units, mainly weakly responsive ones, and may give earlier latency estimates.
 
 **v1.1.1 (November 2026): fix to data stitching for pre-event windows.** Before v1.1.1, when the analysis window started before the event (`use_dur[0] < 0` / `useDur(1) < 0`), the window start was compared to the previous event, so windows were treated as overlapping whenever `use_dur[1] + 2·|use_dur[0]| > ISI`, and the edges of neighbouring windows were counted twice. This inflated false positives (up to ~100% for constant-rate neurons). 
 
-**v1.2.0 (December 2026): ZETA statistic for the significance test; results change.** At each iteration, `latenzy` and `latenzy2` (Python and MATLAB) now test the maximum over the window of |d(t) − mean d|, the statistic of the ZETA test, for the observed and the resampled data alike. Before v1.2.0, the statistic was the mean-subtracted deviation at the extremum of d only. The window is still narrowed to end at the extremum, so latencies are located as before; only the decision to accept a step changes, which makes the result depend less on where the window starts and ends. On hybrid data (real spontaneous activity of 1,156 superior colliculus units with responses of known onset added), false positives stay near α, and more responses are detected, mainly weak and sustained ones, without loss of accuracy. For `latenzy` this comparison is in the latenZy-LR preprint. For `latenzy2`, a +10 Hz step with the window starting at the event was detected in 86% instead of 74% of condition pairs, with 61% instead of 52% of latencies within 5 ms of the true onset. Re-running analyses made with earlier versions may detect more responsive units and give slightly different latencies. Also fixed: in Python, `latenzy2` could crash when a narrowed window left a trial-swapped condition without spikes.
+**v1.2.0 (December 2026): ZETA statistic for the significance test; results change.** In `latenzy` and `latenzy2` (Python and MATLAB), each step is now tested with the largest mean-subtracted deviation over the window, the statistic of the ZETA test, instead of the deviation at the peak only. The window is still narrowed to the peak, so latencies are located as before; only the decision to accept a step changes. In tests on simulated and real spike trains, false positives stayed at the nominal α and more weak responses were detected. Re-running earlier analyses may detect more responsive units and give slightly different latencies. The plots now also mark the point the test uses (yellow circle). Also fixed: in Python, `latenzy2` could crash when a narrowed window left a resampled condition without spikes.
 
 ## Python installation
 To install this package globally in editable mode so you can use it anywhere, run:
