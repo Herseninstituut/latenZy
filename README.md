@@ -43,13 +43,11 @@ fprintf('Estimated latency: %.2f ms\n', t);
 from latenzy import latenzy2
 
 t, s_latenzy2 = latenzy2(spike_times1, event_times1, spike_times2, event_times2, use_dur)
-print(f"Estimated latency: {t:.2f} ms")
 ```
 
 **MATLAB example:**
 ```matlab
 [t, sLatenzy2] = latenzy2(spikeTimes1, eventTimes1, spikeTimes2, eventTimes2, useDur);
-fprintf('Estimated latency: %.2f ms\n', t);
 ```
 
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
