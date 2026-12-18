@@ -20,13 +20,11 @@ These methods leverage the cumulative distribution of spike times to detect time
 from latenzy import latenzy
 
 t, s_latenzy = latenzy(spike_times, event_times, use_dur)
-print(f"Estimated latency: {t:.2f} ms")
 ```
 
 **MATLAB example:**
 ```matlab
 [t, sLatenzy] = latenzy(spikeTimes, eventTimes, useDur);
-fprintf('Estimated latency: %.2f ms\n', t);
 ```
 
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
