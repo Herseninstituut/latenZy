@@ -28,7 +28,7 @@ in_primary_visual = np.array(['primary visual' in c.Area.lower() for c in cluste
 idx_incl = (is_good | low_contam) & in_primary_visual
 spike_times_agg = [c.SpikeTimes for i, c in enumerate(clusters) if idx_incl[i]]
 event_times = sAP.cellBlock[3].vecStimOnTime
-spike_times = spike_times_agg[15]  # 15
+spike_times = spike_times_agg[31]
 
 # Compute latency for a single cluster
 result, s_latenzy = latenzy(

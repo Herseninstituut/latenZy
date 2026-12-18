@@ -32,7 +32,7 @@ fprintf('Estimated latency: %.2f ms\n', t);
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
 
 ![Estimation example](example_figs/latenzy_ex_v3.png)
-*Detecting neural spiking onset using `latenzy` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real deviation (blue) against the jittered data (grey), both mean-subtracted. A yellow circle marks the point the test uses (the largest mean-subtracted deviation) when it differs from the estimate; here they coincide.*
+*Detecting neural spiking onset using `latenzy` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real deviation (blue) against the jittered data (grey), both mean-subtracted. The yellow circle marks the point the test uses (the largest mean-subtracted deviation), which need not be the estimate; here they coincide.*
 
 
 ## Estimating when spiking starts to diverge between conditions using *latenZy2*
@@ -55,7 +55,7 @@ fprintf('Estimated latency: %.2f ms\n', t);
 `use_dur`/`useDur` is a window around the event times (e.g., [-0.1 1] or 1 when only including post-event time)
 
 ![Estimation example](example_figs/latenzy2_ex_v3.png)
-*Detecting the onset of spiking divergence using `latenzy2` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real difference (blue) against trial-shuffled data (grey), both mean-subtracted. The yellow circle marks the point the test uses (the largest mean-subtracted deviation); here it lies later than the estimate.*
+*Detecting the onset of spiking divergence using `latenzy2` (Python example, v1.2, window −0.1 to 1 s). Red × = estimate. The last panel shows the step that gave the estimate: the real difference (blue) against trial-shuffled data (grey), both mean-subtracted. The yellow circle marks the point the test uses (the largest mean-subtracted deviation); here it lies later than the estimate. The example moves a quarter of the spikes between 100 and 200 ms after the event from one condition to the other, so the difference starts at 100 ms (estimate: 97.1 ms).*
 
 ## Changes
 **v1.1.0 (October 2026): fix to the null statistic; results change.** Before v1.1.0, the null distribution used signed rather than absolute mean-subtracted peak deviations (Eq. 17 of the paper specifies the absolute value). As a result, the default Gumbel-based test was conservative, and the direct-quantile option (`use_direct_quant`/`useDirectQuant`) was liberal. With the fix, both run close to the nominal α. Re-running analyses made with earlier versions will detect more responsive units, mainly weakly responsive ones, and may give earlier latency estimates.
